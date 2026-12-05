@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+import { site } from '../config';
+import { menu } from '../data/menu';
+
+interface Props { title?: string; description?: string; image?: string }
+const {
+  title = `${site.name} — ${site.tagline}`,
+  description = 'Bonwei serves wok-fired modern Chinese food: Kung Pao, Mongolian beef, chow mein, tom yum and more. View the full menu, prices and book a table.',
+  image = '/og.jpg',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+
+// Structured data so Google can show the restaurant, its menu and prices in search
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: site.name,
+  slogan: site.tagline,
+  servesCuisine: ['Chinese', 'Asian'],
+  url: site.url,
+  telephone: site.phone,
+  address: site.address,
+  openingHours: site.hours,
+  priceRange: 'Rs 649 – Rs 2,399',
+  hasMenu: {
+    '@type': 'Menu',
+    hasMenuSection: menu.map(c => ({
+      '@type': 'MenuSection',
+      name: c.title,
+      hasMenuItem: c.items.map(i => ({
+        '@type': 'MenuItem',
+        name: i.name,
+        ...(i.description ? { description: i.description } : {}),
+        offers: { '@type': 'Offer', priceCurrency: 'PKR', price: typeof i.price === 'number' ? i.price : i.price.full },
+      })),
+    })),
+  },
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#c81d1a" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="restaurant" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="antialiased">
+    <div data-progress class="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-vermilion" aria-hidden="true"></div>
+    <div data-cursor-dot class="cursor-dot" aria-hidden="true"></div>
+    <div data-cursor-ring class="cursor-ring" aria-hidden="true"></div>
+    <slot />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

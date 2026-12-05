@@ -1,0 +1,77 @@
+---
+/**
+ * Site header.
+ * overlay: sits transparent on top of the hero (light logo and text), and turns solid ivory once the hero has
+ * scrolled away (motion.ts adds `is-solid`). Without overlay it is solid from the start.
+ */
+import { Image } from 'astro:assets';
+import logoDark from '../assets/brand/logo-dark.png';
+import logoLight from '../assets/brand/logo-light.png';
+import { site } from '../config';
+
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
+const here = Astro.url.pathname;
+const left = [
+  { href: '/menu', label: 'Menu' },
+  { href: '/#story', label: 'Our Story' },
+  { href: '/#club', label: 'Bonwei Club' },
+];
+const right = [{ href: '/#visit', label: 'Visit' }];
+const all = [...left, ...right, { href: '/#book', label: 'Book a Table' }];
+---
+<header data-header data-overlay={overlay ? '' : undefined} class:list={['site-header fixed inset-x-0 top-0 z-50', !overlay && 'is-solid']}>
+  <div class="header-bar mx-auto grid max-w-[1400px] grid-cols-[1fr_auto_1fr] items-center px-5 md:px-10">
+    <nav class="hidden items-center gap-9 text-[12px] font-medium uppercase tracking-[.22em] md:flex" aria-label="Main">
+      {left.map(l => <a href={l.href} class:list={['nav-link', here === l.href && 'is-current']}>{l.label}</a>)}
+    </nav>
+
+    <a href="/" aria-label="Bonwei home" class="logo-wrap relative col-start-1 justify-self-start md:col-start-2 md:justify-self-center">
+      <Image src={logoDark} alt="Bonwei — Modern Chinese Dining" class="logo logo-dark w-auto" loading="eager" />
+      <Image src={logoLight} alt="" aria-hidden="true" class="logo logo-light absolute inset-0 w-auto" loading="eager" />
+    </a>
+
+    <div class="col-start-3 flex items-center justify-end gap-9 text-[12px] font-medium uppercase tracking-[.22em]">
+      {right.map(l => <a href={l.href} class="nav-link hidden md:inline">{l.label}</a>)}
+      <a href="/#book" class="book-btn hidden rounded-full border px-5 py-2.5 md:inline-block">Book a Table</a>
+      <button type="button" data-menu-open class="flex items-center gap-3 md:hidden" aria-controls="mobile-menu" aria-expanded="false">
+        <span>Menu</span>
+        <span class="flex w-6 flex-col gap-1.5"><span class="h-px w-full bg-current"></span><span class="h-px w-2/3 self-end bg-current"></span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile menu: full screen -->
+<div id="mobile-menu" data-menu class="invisible fixed inset-0 z-[70] flex flex-col bg-ink px-6 pb-10 pt-6 text-ivory opacity-0 transition-all duration-500 [&.is-open]:visible [&.is-open]:opacity-100" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="flex items-center justify-between">
+    <Image src={logoLight} alt="Bonwei" class="h-10 w-auto" />
+    <button type="button" data-menu-close class="text-[12px] uppercase tracking-[.22em]">Close ✕</button>
+  </div>
+  <nav class="mt-16 flex flex-col gap-5" aria-label="Mobile">
+    {all.map((l, i) => (
+      <a href={l.href} data-menu-link class="flex items-baseline gap-4 font-display text-5xl">
+        <span class="font-sans text-xs text-vermilion">0{i + 1}</span>{l.label}
+      </a>
+    ))}
+  </nav>
+  <div class="mt-auto border-t border-ivory/10 pt-6 text-sm text-ivory/60">
+    <p>{site.address}</p>
+    <p class="mt-1">{site.hours} · {site.phone}</p>
+  </div>
+  <span class="font-brush pointer-events-none absolute bottom-24 right-4 select-none text-[40vw] leading-none text-vermilion/10">中</span>
+</div>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const set = (open: boolean) => {
+    menu?.classList.toggle('is-open', open);
+    openBtn?.setAttribute('aria-expanded', String(open));
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+  openBtn?.addEventListener('click', () => set(true));
+  document.querySelector('[data-menu-close]')?.addEventListener('click', () => set(false));
+  document.querySelectorAll('[data-menu-link]').forEach(a => a.addEventListener('click', () => set(false)));
+  addEventListener('keydown', e => e.key === 'Escape' && set(false));
+</script>

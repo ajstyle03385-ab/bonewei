@@ -1,0 +1,114 @@
+---
+/**
+ * Home hero.
+ * - With video frames in public/frames/hero/ (0001.webp, 0002.webp …, made by `npm run frames`), the frames play
+ *   on a full-screen canvas as the visitor scrolls (scroll-scrubbed video).
+ * - Without frames it falls back to the spinning-plate hero.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { Image } from 'astro:assets';
+import { photo } from '../lib/photos';
+import { menu, formatPrice } from '../data/menu';
+
+const sweetSour = menu.flatMap(c => c.items).find(i => i.slug === 'sweet-and-sour-chicken');
+const dishCount = menu.flatMap(c => c.items).length;
+
+// The hero story, timed to the video (fractions of the scroll): wide video in/out, phone video inM/outM
+const beats = [
+  { in: 0, out: 0.2, inM: 0, outM: 0.17, han: '火', chapter: 'Fire',
+    lines: [{ t: 'Born in' }, { t: 'fire.', em: true }],
+    body: 'Every Bonwei dish begins the same way: a blazing wok, and a chef who cooks it the moment you order.' },
+  { in: 0.24, out: 0.44, inM: 0.2, outM: 0.5, han: '抛', chapter: 'The Toss',
+    lines: [{ t: 'Tossed high,' }, { t: 'cooked fast.', em: true }],
+    body: 'Seconds over the flame seal in the juices and give every bite its smoky wok taste.' },
+  { in: 0.48, out: 0.66, inM: 0.53, outM: 0.74, han: '盘', chapter: 'The Plate',
+    lines: [{ t: 'Wok to plate,' }, { t: 'still sizzling.', em: true }],
+    body: 'No heat lamps, no waiting. Straight from the fire to your table.' },
+  { in: 0.7, out: 1, inM: 0.78, outM: 1, han: '享', chapter: 'Served',
+    lines: [{ t: 'Sweet & Sour' }, { t: 'Chicken.', em: true }],
+    body: `Crispy chicken, pineapple and peppers in our glossy house sauce. One of ${dishCount} dishes on our menu.`, cta: true },
+];
+
+const dir = path.join(process.cwd(), 'public/frames/hero');
+const frames = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^\d{4}\.(webp|jpg)$/.test(f)).sort() : [];
+const ext = frames[0]?.split('.').pop() ?? 'webp';
+const mdir = path.join(process.cwd(), 'public/frames/hero-mobile');
+const framesMobile = fs.existsSync(mdir) ? fs.readdirSync(mdir).filter(f => /^\d{4}\.(webp|jpg)$/.test(f)) : [];
+const heroImg = photo('kung-pao-chicken')!;
+---
+{frames.length > 0 ? (
+  <section data-frames data-count={frames.length} data-count-mobile={framesMobile.length} data-ext={ext} class="relative h-[420vh] bg-ink text-ivory md:h-[460vh]">
+    <div class="sticky top-0 h-svh overflow-hidden">
+      <img src={`/frames/hero/0001.${ext}`} alt="Sweet and sour chicken being tossed in a flaming wok at Bonwei" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover" data-frames-poster />
+      <canvas data-frames-canvas class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
+      <!-- shade only where the words sit, keep the food bright -->
+      <div class="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-ink via-ink/75 to-transparent md:h-[60%] md:via-ink/40"></div>
+      <div class="absolute inset-y-0 left-0 hidden w-[55%] bg-gradient-to-r from-ink/70 to-transparent md:block"></div>
+
+      <!-- The story, in step with the video: fire → toss → plate → served. All chapters share one spot. -->
+      <div class="absolute inset-x-0 bottom-0 grid px-6 pb-10 md:px-16 md:pb-20">
+        {beats.map((bt, i) => {
+          const Tag = i === 0 ? 'h1' : 'h2';
+          return (
+            <div data-beat data-in={bt.in} data-out={bt.out} data-in-m={bt.inM} data-out-m={bt.outM} class:list={['max-w-2xl [grid-area:1/1] self-end', i > 0 && 'invisible']}>
+              <div class="mb-6 flex items-center gap-4">
+                <span data-seal class="flex h-11 w-11 items-center justify-center rounded-[6px] bg-vermilion font-han text-xl text-ivory shadow-[0_8px_30px_rgba(200,29,26,.45)] ring-1 ring-ivory/20 ring-offset-2 ring-offset-transparent">{bt.han}</span>
+                <span data-fade class="text-[11px] font-medium uppercase tracking-[.35em] text-ivory/75">Chapter {String(i + 1).padStart(2, '0')} <span class="mx-2 text-vermilion">—</span> {bt.chapter}</span>
+              </div>
+              <Tag class="font-display text-[clamp(44px,6.4vw,108px)] font-medium leading-[.98] tracking-[-0.02em]">
+                {bt.lines.map(l => (
+                  <span class="block overflow-hidden pb-[.08em]"><span data-line class:list={['block', l.em && 'italic text-vermilion']}>{l.t}</span></span>
+                ))}
+              </Tag>
+              <div data-fade class="mt-6 flex max-w-lg items-start gap-5 md:mt-8">
+                <span class="mt-3 hidden h-px w-12 shrink-0 bg-ivory/40 md:block"></span>
+                <p class="text-[15px] leading-relaxed text-ivory/75 md:text-[17px]">{bt.body}</p>
+              </div>
+              {bt.cta && (
+                <div data-fade class="mt-8 flex flex-wrap items-center gap-3 md:ml-[68px]">
+                  <a data-magnetic href="/menu" class="group inline-flex items-center gap-3 rounded-full bg-ivory py-2 pl-6 pr-2 text-sm font-semibold text-ink">
+                    Explore the Menu <span class="flex h-9 w-9 items-center justify-center rounded-full bg-vermilion text-ivory transition group-hover:rotate-[-45deg]">→</span>
+                  </a>
+                  <a href="#book" class="rounded-full border border-ivory/35 px-6 py-3.5 text-sm font-semibold backdrop-blur-sm hover:border-ivory">Book a Table</a>
+                  <span class="ml-2 text-sm text-ivory/65">from <strong class="font-display text-lg text-ivory">{sweetSour ? formatPrice(sweetSour.price) : ''}</strong></span>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <!-- chapter rail (wide screens) -->
+      <ol class="absolute right-8 top-1/2 hidden -translate-y-1/2 space-y-4 text-right text-[11px] font-semibold uppercase tracking-[.25em] md:block">
+        {['Fire', 'Toss', 'Plate', 'Served'].map((c, i) => (
+          <li data-chapter={i} class="flex items-center justify-end gap-3 text-ivory/40 transition-colors duration-300 [&.is-on]:text-ivory">
+            {c}<span class="h-px w-6 bg-current transition-all duration-300 [.is-on_&]:w-12 [.is-on_&]:bg-vermilion"></span>
+          </li>
+        ))}
+      </ol>
+      <p data-scroll-hint class="absolute bottom-16 right-16 hidden items-center gap-3 text-[11px] uppercase tracking-[.3em] text-ivory/60 md:flex">Scroll <span class="block h-8 w-px animate-pulse bg-ivory/60"></span></p>
+    </div>
+  </section>
+) : (
+  <section data-hero class="grain relative flex h-svh min-h-[640px] items-center justify-center overflow-hidden bg-ink text-ivory">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(200,29,26,.35),transparent_55%)]"></div>
+    <span class="font-han pointer-events-none absolute right-[6%] top-[62%] select-none text-[18vw] leading-none text-vermilion/15 md:top-[16%]">中</span>
+    <span class="font-han pointer-events-none absolute bottom-[8%] left-[5%] select-none text-[14vw] leading-none text-ivory/5">餐</span>
+    <div data-hero-plate class="relative z-0 mt-28 aspect-square w-[min(72vw,560px)] overflow-hidden rounded-full shadow-[0_40px_120px_rgba(0,0,0,.6)] ring-8 ring-ivory/10 md:mt-0">
+      <Image src={heroImg} alt="Kung Pao chicken tossed in the wok" widths={[480, 800, 1100]} sizes="(max-width: 768px) 72vw, 560px" class="h-full w-full object-cover" loading="eager" />
+    </div>
+    <div data-hero-steam class="pointer-events-none absolute left-1/2 top-[18%] h-40 w-72 -translate-x-1/2 rounded-full bg-ivory/10 blur-3xl"></div>
+    <h1 class="absolute inset-x-0 top-[17%] z-10 flex justify-center gap-4 px-[4vw] font-display text-[clamp(56px,11vw,190px)] font-extrabold leading-none tracking-tight md:top-1/2 md:-translate-y-1/2 md:justify-between md:gap-0">
+      <span class="overflow-hidden"><span data-hero-left class="block">Wok</span></span>
+      <span class="overflow-hidden"><span data-hero-right class="block italic text-vermilion">Fired.</span></span>
+    </h1>
+    <div data-hero-sub class="absolute bottom-10 z-10 flex w-full flex-col items-center gap-5 px-5 text-center">
+      <p class="max-w-md text-sm uppercase tracking-[.3em] text-ivory/70">Modern Chinese Dining · 中餐厅</p>
+      <div class="flex gap-3">
+        <a data-magnetic href="/menu" class="rounded-full bg-ivory px-7 py-3 text-sm font-semibold text-ink hover:bg-white">Explore Menu</a>
+        <a href="#book" class="rounded-full border border-ivory/40 px-7 py-3 text-sm font-semibold hover:border-ivory">Book a Table</a>
+      </div>
+    </div>
+  </section>
+)}

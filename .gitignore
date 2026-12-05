@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# working files kept on this computer only (photo options, screenshots, source videos, Flow prompts)
+bonwei-photos/
+design-screenshots/
+source-video/
+for-google-flow/

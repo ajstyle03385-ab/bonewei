@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { menu, formatPrice } from '../data/menu';
+import { photo } from '../lib/photos';
+
+// a Chinese word for each category, shown as a faint brush watermark
+const han: Record<string, string> = { 'on-wok': '镬炒', appetizers: '前菜', 'chow-mein': '炒面', rice: '米饭', 'beef-special': '牛肉', soup: '汤羹', beverages: '饮品' };
+---
+<Base title="Menu & Prices — Bonwei Modern Chinese Dining" description="Full Bonwei menu with prices: wok-fried chicken, appetizers, chow mein, fried rice, beef specials, soups and beverages.">
+  <Header />
+  <main class="pt-[68px]">
+    <section class="grain relative overflow-hidden bg-ink px-5 py-24 text-center text-ivory">
+      <span class="font-brush pointer-events-none absolute -top-6 right-[8%] select-none text-[22vw] leading-none text-vermilion/15">菜</span>
+      <p class="text-xs font-semibold uppercase tracking-[.35em] text-vermilion">Bonwei · 中餐厅</p>
+      <h1 class="mt-4 font-display text-6xl md:text-8xl">The <em class="text-vermilion">Menu</em></h1>
+      <p class="mx-auto mt-5 max-w-xl text-ivory/70">Cooked fresh to order. All prices in Pakistani Rupees.</p>
+    </section>
+
+    <div class="sticky top-[68px] z-40 border-b border-vermilion/15 bg-ivory/95 backdrop-blur">
+      <nav class="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-5 py-3 text-sm font-medium" aria-label="Menu categories">
+        {menu.map(c => <a href={`#${c.id}`} data-tab={c.id} class="shrink-0 rounded-full px-4 py-2 transition hover:bg-ivory-deep [&.is-active]:bg-vermilion [&.is-active]:text-ivory">{c.title}</a>)}
+      </nav>
+    </div>
+
+    <div class="mx-auto max-w-7xl px-5 pb-24 pt-16">
+      {menu.map(c => (
+        <section id={c.id} data-category class="relative scroll-mt-36 pb-20">
+          {han[c.id] && <span aria-hidden="true" class="font-brush pointer-events-none absolute -top-8 right-0 z-0 select-none text-[clamp(80px,10vw,150px)] leading-none text-vermilion/[.08]">{han[c.id]}</span>}
+          <div data-reveal class="relative z-10 mb-10 flex flex-wrap items-baseline justify-between gap-3 border-b border-charcoal/15 pb-5">
+            <h2 class="font-display text-4xl md:text-5xl">{c.title}</h2>
+            <p class="italic text-charcoal/60">{c.tagline}</p>
+          </div>
+          <div class="relative z-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {c.items.map(item => {
+              const img = photo(item.slug);
+              return (
+                <article data-reveal class="lining group overflow-hidden rounded-3xl bg-white/70 p-3 shadow-[0_10px_40px_rgba(34,36,35,.06)] transition hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(200,29,26,.15)]">
+                  <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-ivory-deep">
+                    {img ? <Image src={img} alt={item.name} widths={[360, 720]} sizes="(max-width: 640px) 90vw, 380px" class="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                         : <div class="flex h-full items-center justify-center font-han text-6xl text-vermilion/30">中</div>}
+                  </div>
+                  <div class="px-3 pb-4 pt-5">
+                    <div class="flex items-start justify-between gap-4">
+                      <h3 class="font-display text-xl font-bold">{item.name}</h3>
+                      <span class="shrink-0 font-semibold text-vermilion">{formatPrice(item.price)}</span>
+                    </div>
+                    {item.description && <p class="mt-2 text-sm leading-relaxed text-charcoal/65">{item.description}</p>}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+  <Footer />
+</Base>

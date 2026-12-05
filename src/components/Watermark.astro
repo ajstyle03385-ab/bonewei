@@ -1,0 +1,23 @@
+---
+/**
+ * Chinese brush-calligraphy watermark for plain areas: big, faint characters (vertical by default, like a
+ * hanging scroll) with a small red seal stamp. Purely decorative: hidden from screen readers.
+ * The parent section needs `relative` (and `overflow-hidden` if it can poke outside).
+ * data-drift makes it float gently against the scroll (motion.ts).
+ */
+interface Props {
+  text: string;             // the characters, e.g. 中餐厅
+  stamp?: string;           // small seal under the column, e.g. 本味
+  tone?: 'ink' | 'ivory' | 'red';
+  horizontal?: boolean;
+  class?: string;           // position + size, e.g. "left-6 top-20 text-[9rem]"
+}
+const { text, stamp, tone = 'ink', horizontal = false, class: cls = '' } = Astro.props;
+const color = { ink: 'text-charcoal/[.06]', ivory: 'text-ivory/[.05]', red: 'text-vermilion/[.09]' }[tone];
+---
+<div aria-hidden="true" data-drift class:list={['watermark pointer-events-none absolute z-0 flex select-none items-center gap-[.25em]', horizontal ? 'flex-row' : 'flex-col', cls]}>
+  <span class:list={['font-brush leading-[.95]', color, !horizontal && '[writing-mode:vertical-rl]']}>{text}</span>
+  {stamp && (
+    <span class="font-han flex items-center justify-center rounded-[4px] border-[1.5px] border-vermilion/40 px-[.15em] py-[.1em] text-[.16em] leading-[1.05] text-vermilion/45 [writing-mode:vertical-rl]">{stamp}</span>
+  )}
+</div>
