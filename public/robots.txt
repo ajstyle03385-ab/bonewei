@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.bonwei.com/sitemap-index.xml
+Sitemap: https://bonwei.pk/sitemap-index.xml

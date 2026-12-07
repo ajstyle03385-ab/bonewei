@@ -1,0 +1,32 @@
+# Bonwei website on the restaurant software's VPS.
+# The software's Caddy loads this file (restaurant-app/deploy/sites/bonwei.caddy, put there by update-site.sh).
+# Caddy gets and renews the HTTPS certificates for bonwei.pk and www.bonwei.pk by itself.
+
+www.bonwei.pk {
+	redir https://bonwei.pk{uri} permanent
+}
+
+bonwei.pk {
+	encode zstd gzip
+
+	# Booking and Bonwei Club forms go to the restaurant software. Only these two routes are open here;
+	# the rest of the software is not reachable on this domain.
+	handle /api/public/* {
+		reverse_proxy app:3001
+	}
+
+	handle {
+		root * /srv/www/bonwei
+		# Build files have the content hash in their name: cache them for a year
+		header /_astro/* Cache-Control "public, max-age=31536000, immutable"
+		# Hero video frames: a week
+		header /frames/* Cache-Control "public, max-age=604800"
+		header {
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			-Server
+		}
+		try_files {path} {path}/index.html {path}.html
+		file_server
+	}
+}
