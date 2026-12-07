@@ -1,78 +1,69 @@
-# Bonwei website live karna (bonwei.pk)
+# Bonwei website live karna (bonwei.pk, Hostinger Web Hosting)
 
-Website aur restaurant software **aik hi Hostinger VPS** par chalte hain. Software ka Caddy (jo HTTPS khud
-lagata hai) `bonwei.pk` par website dikhata hai, aur website ke booking / Bonwei Club forms `bonwei.pk/api/public/…`
-ke raaste software tak jaate hain. Software ka baqi hissa `bonwei.pk` par khula nahi hota.
+Hostinger ke **Node.js Web App** plan par (VPS ki zaroorat nahi). Domain `bonwei.pk` bhi Hostinger par hai.
 
 ```
-visitor ──https──> bonwei.pk ──Caddy──┬── pages, photos, video frames  (deploy/www/bonwei)
-                                       └── /api/public/*  ──> restaurant software (app:3001)
-staff   ──https──> pos.bonwei.pk ──Caddy──> restaurant software
+visitor ──> bonwei.pk       (Bonwei website: banay hue pages, photos, video frames)
+                │  booking / Bonwei Club forms
+                ▼
+staff   ──> pos.bonwei.pk   (restaurant software, Node.js Web App)
 ```
 
-## 1. Domain ka DNS (jahan bonwei.pk liya hai)
+Pehle software, phir website: website ke forms software ke bina kaam nahi karte.
 
-VPS ka IP Hostinger hPanel → VPS mein milta hai. DNS mein yeh **A records** banayein:
+## 1. Software: pos.bonwei.pk
 
-| Name | Type | Value |
-|---|---|---|
-| `@` (bonwei.pk) | A | VPS ka IP |
-| `www` | A | VPS ka IP |
-| `pos` (software ke liye, e.g. pos.bonwei.pk) | A | VPS ka IP |
+1. hPanel → **Domains → bonwei.pk → DNS / Subdomains** → subdomain `pos` banayein (pos.bonwei.pk).
+2. Websites → **Add website → Node.js Web App** → domain `pos.bonwei.pk` → **Import Git repository**
+   → GitHub se connect → repo `restaurant-app`, branch `client/multi-branch`.
+3. Build settings aur environment variables: `restaurant-app` repo ki `DEPLOY.md`, **section 7** wali table.
+   Un ke saath yeh do bhi:
 
-DNS phailne mein kuch minute se kuch ghante lag sakte hain. Is se pehle Caddy certificate nahi le sakta.
+| Naam | Value |
+|---|---|
+| `WEBSITE_ORIGINS` | `https://bonwei.pk,https://www.bonwei.pk` |
+| `WEBSITE_BRANCHES` | `bonwei` |
 
-## 2. Restaurant software VPS par (pehle yeh)
+4. Deploy. `https://pos.bonwei.pk/admin` par owner se sign in, phir `STAFF_PASSWORD` variable hata dein.
+5. **Admin → Branches → "Bonwei"** naam se restaurant banayein (us ki id `bonwei` banti hai). Menu daalein.
 
-`restaurant-app` repo ki `DEPLOY.md`, section 6 ke mutabiq (`client/multi-branch` branch). `deploy/.env` mein:
+## 2. Website: bonwei.pk
 
-```
-DOMAIN=pos.bonwei.pk
-WEBSITE_ORIGINS=https://bonwei.pk,https://www.bonwei.pk
-WEBSITE_BRANCHES=bonwei
-```
+1. Websites → **Add website → Node.js Web App** → domain `bonwei.pk` → **Import Git repository**
+   → repo `bonewei`, branch `main`.
+2. Build settings:
 
-Software khul jaye to **Admin → Branches → "Bonwei"** naam se branch banayein. Us ki id `bonwei` banti hai,
-jo website ke forms istemal karte hain. Us branch mein Bonwei ka menu aur tables daalein.
+| Field | Value |
+|---|---|
+| Framework preset | **Astro** (list mein na ho to Other / Vite) |
+| Node version | 24 (kam az kam 22) |
+| Build command | `npm run build` |
+| Output directory | `dist` |
 
-## 3. Website VPS par
+3. Environment variables: koi zaroori nahi. (Software kisi aur address par ho to `PUBLIC_API_BASE=https://us-ka-address`.)
+4. Deploy. Har dafa GitHub par push hone ke baad hPanel se dobara deploy (ya auto-deploy on karein).
 
-VPS ke terminal mein, home folder se (jahan `restaurant-app` hai):
+**Agar Node.js Web App static site qabool na kare:** laptop par `npm run build`, phir `dist` folder ke andar ki
+saari files (`.htaccess` samet) hPanel → **File Manager → bonwei.pk → public_html** mein upload kar dein.
 
-```bash
-git clone https://github.com/ajstyle03385-ab/bonewei.git
-sh bonewei/deploy/update-site.sh
-```
+## 3. SSL aur check
 
-Script khud: naya code laata hai, Docker ke andar build karta hai, site ko `restaurant-app/deploy/www/bonwei`
-mein rakhta hai, `bonwei.caddy` ko `restaurant-app/deploy/sites/` mein, aur Caddy reload karta hai.
-Repo private ho to clone ke liye GitHub token / deploy key chahiye hogi.
+1. hPanel → **Security → SSL**: `bonwei.pk` aur `pos.bonwei.pk` dono par SSL on (Hostinger muft deta hai).
+2. `https://bonwei.pk` khulta hai, `http://` aur `www` wale khud `https://bonwei.pk` par aate hain (`.htaccess`).
+3. Booking form bhejein → software mein Bonwei ki Bookings mein "Requested", source Website.
+4. Club form bhejein → Guests mein naya member.
+5. Google Search Console mein `https://bonwei.pk/sitemap-index.xml` jama karein.
 
-Software kisi aur folder mein ho to: `APP_DIR=/path/to/restaurant-app sh bonewei/deploy/update-site.sh`
-
-## 4. Check
-
-1. `https://bonwei.pk` khulta hai, taala (HTTPS) nazar aata hai. `https://www.bonwei.pk` → bonwei.pk par aata hai.
-2. Booking form bhejein → software mein Bonwei branch ki Bookings mein "Requested", source Website.
-3. Club form bhejein → Guests mein naya member.
-4. Google Search Console mein `https://bonwei.pk/sitemap-index.xml` jama karein.
-
-## Website update karna
-
-Code GitHub par push hone ke baad, VPS par:
-
-```bash
-sh ~/bonewei/deploy/update-site.sh
-```
+Form par "could not send" aaye to: software ke `WEBSITE_ORIGINS` mein website ka address bilkul sahi hai
+(`https://`, aakhir mein `/` nahi), `WEBSITE_BRANCHES` mein `bonwei`, aur Bonwei branch Admin mein bani hui hai.
 
 ## Live hone se pehle (content)
 
 - `src/config.ts`: asli phone, WhatsApp number, address, opening hours, Instagram.
-- 9 dishes abhi photo ke baghair hain (menu par "中" dikhta hai). Asli photos aayein to `src/assets/menu/` mein,
-  dish ke slug ke naam se.
-- Laptop par test ke dauran software mein "Website Test" naam ki entries bani thin: woh sirf laptop wale data mein hain.
+- 9 dishes abhi photo ke baghair hain (menu par "中" dikhta hai). Asli photos `src/assets/menu/` mein, dish ke
+  slug ke naam se.
 
 ## Laptop par (development)
 
 `npm run dev` par forms laptop par chalte software (`http://127.0.0.1:3001`, branch `main`) par jaate hain.
-Build ke waqt `PUBLIC_API_BASE` aur `PUBLIC_BRANCH` se yeh badle ja sakte hain (`src/config.ts` dekhein).
+Build ke waqt `PUBLIC_API_BASE` aur `PUBLIC_BRANCH` se yeh badle ja sakte hain (`src/config.ts`).
