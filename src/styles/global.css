@@ -42,7 +42,7 @@ body { background: var(--color-ivory); color: var(--color-charcoal); font-family
 /* Header: transparent over the hero, solid ivory after it */
 .site-header { color: var(--color-ivory); transition: background-color .5s, color .5s, box-shadow .5s, backdrop-filter .5s; }
 .site-header .header-bar { height: 88px; transition: height .5s cubic-bezier(.2,.7,.2,1); }
-.site-header .logo { height: 46px; transition: height .5s cubic-bezier(.2,.7,.2,1), opacity .4s; }
+.site-header .logo { height: 58px; transition: height .5s cubic-bezier(.2,.7,.2,1), opacity .4s; }
 .site-header .logo-dark { opacity: 0; }
 .site-header .logo-light { opacity: 1; }
 .site-header .book-btn { border-color: rgb(247 241 229 / .45); transition: background-color .3s, color .3s, border-color .3s; }
@@ -57,7 +57,7 @@ body { background: var(--color-ivory); color: var(--color-charcoal); font-family
 }
 .site-header.is-solid::before { opacity: 0; }
 .site-header.is-solid .header-bar { height: 68px; }
-.site-header.is-solid .logo { height: 40px; }
+.site-header.is-solid .logo { height: 48px; }
 .site-header.is-solid .logo-dark { opacity: 1; }
 .site-header.is-solid .logo-light { opacity: 0; }
 .site-header.is-solid .book-btn { border-color: var(--color-vermilion); background: var(--color-vermilion); color: var(--color-ivory); }
