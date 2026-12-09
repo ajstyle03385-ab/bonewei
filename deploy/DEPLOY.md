@@ -6,15 +6,15 @@ Hostinger ke **Node.js Web App** plan par (VPS ki zaroorat nahi). Domain `bonwei
 visitor ──> bonwei.pk       (Bonwei website: banay hue pages, photos, video frames)
                 │  booking / Bonwei Club forms
                 ▼
-staff   ──> pos.bonwei.pk   (restaurant software, Node.js Web App)
+staff   ──> crm.bonwei.pk   (restaurant software, Node.js Web App)
 ```
 
 Pehle software, phir website: website ke forms software ke bina kaam nahi karte.
 
-## 1. Software: pos.bonwei.pk
+## 1. Software: crm.bonwei.pk
 
-1. hPanel → **Domains → bonwei.pk → DNS / Subdomains** → subdomain `pos` banayein (pos.bonwei.pk).
-2. Websites → **Add website → Node.js Web App** → domain `pos.bonwei.pk` → **Import Git repository**
+1. hPanel → **Domains → bonwei.pk → DNS / Subdomains** → subdomain `pos` banayein (crm.bonwei.pk).
+2. Websites → **Add website → Node.js Web App** → domain `crm.bonwei.pk` → **Import Git repository**
    → GitHub se connect → repo `restaurant-app`, branch `client/multi-branch`.
 3. Build settings aur environment variables: `restaurant-app` repo ki `DEPLOY.md`, **section 7** wali table.
    Un ke saath yeh do bhi:
@@ -24,7 +24,7 @@ Pehle software, phir website: website ke forms software ke bina kaam nahi karte.
 | `WEBSITE_ORIGINS` | `https://bonwei.pk,https://www.bonwei.pk` |
 | `WEBSITE_BRANCHES` | `bonwei` |
 
-4. Deploy. `https://pos.bonwei.pk/admin` par owner se sign in, phir `STAFF_PASSWORD` variable hata dein.
+4. Deploy. `https://crm.bonwei.pk/admin` par owner se sign in, phir `STAFF_PASSWORD` variable hata dein.
 5. **Admin → Branches → "Bonwei"** naam se restaurant banayein (us ki id `bonwei` banti hai). Menu daalein.
 
 ## 2. Website: bonwei.pk
@@ -48,7 +48,7 @@ saari files (`.htaccess` samet) hPanel → **File Manager → bonwei.pk → publ
 
 ## 3. SSL aur check
 
-1. hPanel → **Security → SSL**: `bonwei.pk` aur `pos.bonwei.pk` dono par SSL on (Hostinger muft deta hai).
+1. hPanel → **Security → SSL**: `bonwei.pk` aur `crm.bonwei.pk` dono par SSL on (Hostinger muft deta hai).
 2. `https://bonwei.pk` khulta hai, `http://` aur `www` wale khud `https://bonwei.pk` par aate hain (`.htaccess`).
 3. Booking form bhejein → software mein Bonwei ki Bookings mein "Requested", source Website.
 4. Club form bhejein → Guests mein naya member.
